@@ -318,7 +318,8 @@ def _world_assertions(get_conn, assertions: list[dict[str, Any]], sleep) -> dict
 def run_pie_test(get_conn, assertions: list[dict[str, Any]], duration_s: float = 3.0,
                  start_timeout_s: float = 30.0, stop: bool = True,
                  sleep=None, steps: list[dict[str, Any]] | None = None, width: int = 1280,
-                 height: int = 720, mode: str = "new_window", capture_dir: str = "") -> dict[str, Any]:
+                 height: int = 720, mode: str = "new_window", capture_dir: str = "",
+                 net_mode: str = "", clients: int = 0) -> dict[str, Any]:
     sleep = sleep or time.sleep  # looked up per call, so tests can patch time.sleep
     world_asserts = [(i, a) for i, a in enumerate(assertions) if a.get("type") not in LOG_TYPES]
     log_asserts = [(i, a) for i, a in enumerate(assertions) if a.get("type") in LOG_TYPES]
@@ -332,6 +333,10 @@ def run_pie_test(get_conn, assertions: list[dict[str, Any]], duration_s: float =
     nav_ready, nav_rebuilt = _wait_for_navigation(get_conn, 60.0, sleep)
     since = call(get_conn, "editor_log", {"lines": 1}).get("last_seq", 0)
     start: dict[str, Any] = {"action": "pie_start", "mode": mode}
+    if net_mode:
+        start["net_mode"] = net_mode  # standalone | listen_server | client
+    if clients:
+        start["clients"] = int(clients)
     if width and height:
         start.update(width=int(width), height=int(height))  # a fixed render size: offscreen PIE windows are unreliable
     started = call(get_conn, "editor_action", start)
